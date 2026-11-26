@@ -2,7 +2,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css'
 import { useEffect, useState } from 'react';
 
-// Image na ho ya kharab ho to ye placeholder dikhega (internet ki zaroorat nahi)
+// Image na ho ya kharab ho to ye placeholder dikhega
 const FALLBACK_IMG =
     "data:image/svg+xml;utf8," +
     encodeURIComponent(
@@ -15,36 +15,34 @@ const FALLBACK_IMG =
 
 function News() {
 
-    // CHANGE 1: news ki starting value khali array [] hai (pehle undefined thi)
     const [news, setNews] = useState([]);
     const [isloading, setIsloading] = useState(true);
-    // CHANGE 2: error dikhane ke liye naya state
     const [error, setError] = useState(null);
+const getnews = async () => {
+    try {
+        const url = `https://gnews.io/api/v4/top-headlines?lang=en&max=10&apikey=${import.meta.env.VITE_GNEWS_API_KEY}`;
 
-    const getnews = async () => {
-        // CHANGE 3: try / catch / finally add kiya
-        try {
-            // CHANGE 4: API key .env se aa rahi hai + language=en
-            const response = await fetch(
-                `https://newsdata.io/api/1/latest?apikey=${import.meta.env.VITE_NEWS_API_KEY}&language=en`
-            );
+        let response = await fetch(url);
 
-            if (!response.ok) {
-                throw new Error("API request failed");
-            }
-
-            const data = await response.json();
-
-            // CHANGE 5: sirf articles ki array save ki (data.results)
-            setNews(data.results || []);
-        } catch (err) {
-            console.error("MY CATCH ERROR: ", err);
-            setError("News load nahi ho saki. Thori der baad dobara try karein.");
-        } finally {
-            // success ho ya error, loading band ho jaye
-            setIsloading(false);
+        // Agar 429 aaye to 1.5 second ruk kar ek dafa dobara try karo
+        if (response.status === 429) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            response = await fetch(url);
         }
-    };
+
+        if (!response.ok) {
+            throw new Error("API request failed: " + response.status);
+        }
+
+        const data = await response.json();
+        setNews(data.articles || []);
+    } catch (err) {
+        console.error("MY CATCH ERROR: ", err);
+        setError("News load nahi ho saki. Thori der baad dobara try karein.");
+    } finally {
+        setIsloading(false);
+    }
+};
 
     useEffect(() => {
         getnews();
@@ -58,7 +56,6 @@ function News() {
         )
     }
 
-    // CHANGE 6: error aaye to message dikhao
     if (error) {
         return (
             <div>
@@ -98,15 +95,12 @@ function News() {
                 <div className="container mt-5">
                     <div className="row g-4">
                         {
-                            // CHANGE 7: news.results.map ki jagah ab seedha news.map
                             news.map((data) => (
-                                // CHANGE 8: har card par unique key
-                                <div className="col-md-4" key={data.article_id}>
-                                    <div className="card news-card">
+                                <div className="col-md-4" key={data.url}>
+                                    <div className="card news-card h-100">
 
-                                        {/* CHANGE 9: image na ho ya kharab ho to placeholder */}
                                         <img
-                                            src={data.image_url || FALLBACK_IMG}
+                                            src={data.image || FALLBACK_IMG}
                                             alt={data.title}
                                             className="card-img-top"
                                             onError={(e) => {
@@ -117,13 +111,12 @@ function News() {
 
                                         <div className="card-body">
                                             <h5 className="card-title">{data.title}</h5>
-                                            {/* CHANGE 10: description null ho to default text */}
                                             <p className="card-text">
                                                 {data.description || "No description available."}
                                             </p>
-                                            {/* CHANGE 11: Read More ab asli article khulta hai (naye tab mein) */}
+                                            
                                             <a
-                                                href={data.link}
+                                                href={data.url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="btn btn-primary"
