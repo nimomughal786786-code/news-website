@@ -18,31 +18,33 @@ function News() {
     const [news, setNews] = useState([]);
     const [isloading, setIsloading] = useState(true);
     const [error, setError] = useState(null);
-const getnews = async () => {
-    try {
-        const url = `https://gnews.io/api/v4/top-headlines?lang=en&max=10&apikey=${import.meta.env.VITE_GNEWS_API_KEY}`;
+    const getnews = async () => {
+        try {
+            const url = `https://newsdata.io/api/2/news?apikey=${import.meta.env.VITE_NEWSDATA_API_KEY}`;
 
-        let response = await fetch(url);
+            let response = await fetch(url);
 
-        // Agar 429 aaye to 1.5 second ruk kar ek dafa dobara try karo
-        if (response.status === 429) {
-            await new Promise((resolve) => setTimeout(resolve, 1500));
-            response = await fetch(url);
+            // Agar 429 aaye to 1.5 second ruk kar ek dafa dobara try karo
+            if (response.status === 429) {
+                await new Promise((resolve) => setTimeout(resolve, 1500));
+                response = await fetch(url);
+            }
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                console.log("API ERROR:", response.status, errorData);
+                throw new Error("API request failed: " + response.status);
+            }
+
+            const data = await response.json();
+            setNews(data.results || []);
+        } catch (err) {
+            console.error("MY CATCH ERROR: ", err);
+            setError("wait for some second");
+        } finally {
+            setIsloading(false);
         }
-
-        if (!response.ok) {
-            throw new Error("API request failed: " + response.status);
-        }
-
-        const data = await response.json();
-        setNews(data.articles || []);
-    } catch (err) {
-        console.error("MY CATCH ERROR: ", err);
-        setError("News load nahi ho saki. Thori der baad dobara try karein.");
-    } finally {
-        setIsloading(false);
-    }
-};
+    };
 
     useEffect(() => {
         getnews();
@@ -100,7 +102,7 @@ const getnews = async () => {
                                     <div className="card news-card h-100">
 
                                         <img
-                                            src={data.image || FALLBACK_IMG}
+                                            src={data.media?.image_url || FALLBACK_IMG}
                                             alt={data.title}
                                             className="card-img-top"
                                             onError={(e) => {
@@ -114,7 +116,7 @@ const getnews = async () => {
                                             <p className="card-text">
                                                 {data.description || "No description available."}
                                             </p>
-                                            
+
                                             <a
                                                 href={data.url}
                                                 target="_blank"
