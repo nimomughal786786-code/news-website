@@ -1,0 +1,73 @@
+body {
+    background: #f4f4f4;
+}
+
+.hero {
+    background: url('https://images.unsplash.com/photo-1504711434969-e33886168f5c') center/cover;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.hero h1 {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 15px 25px;
+    border-radius: 10px;
+}
+
+/* ---------- NEWS CARD (naya/updated) ---------- */
+
+.news-card {
+    height: 100%;              /* sab cards ki height barabar */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.news-card img {
+    height: 200px;
+    object-fit: cover;
+}
+
+.news-card .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-align: left;          /* text left align */
+}
+
+/* Title sirf 2 lines */
+.news-card .card-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Description sirf 4 lines, baqi text "..." ban jayega */
+.news-card .card-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Button hamesha card ke neeche */
+.news-card .btn {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+/* ---------- FOOTER ---------- */
+
+footer {
+    background: #212529;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    margin-top: 40px;
+}
